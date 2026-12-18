@@ -4,7 +4,7 @@
 외부 API·외부 라이브러리·외부 폰트 요청 없이 **클라이언트 JS만으로 즉시(1회 평균 0.004ms) 계산**합니다.
 
 - 기준: **2026년 한국 세법 · 2026-12-09 KRX 금시장 종가(160,090원/g)**
-- 제작·검증일: 2026-12-19 (로컬 제작·검증까지 완료. 티스토리/네이버 로그인·GitHub 푸시 없음)
+- 제작·검증일: 2026-12-19 · GitHub Pages 배포: 2026-12-19 (https://choinkue.github.io/gold-tax-widget/widget.html, HTTP 200 확인. 티스토리/네이버 로그인 없음)
 
 ## 파일 구성
 
@@ -17,6 +17,9 @@
 | `test_widget.py` | 자동 검증(계산 단위 테스트 + 브라우저 UI + 모바일 가로 넘침 + iframe + 외부 요청 0건 + 속도) |
 | `test_report.txt` | 최종 테스트 실행 기록 (**127/127 PASS**) |
 | `shots/` | 미리보기 스크린샷(320·360·390·720·760px, 실물 인출 ON, 임베드 하네스) |
+| `index.html` | `widget.html`과 동일한 내용의 진입점(`https://choinkue.github.io/gold-tax-widget/`) |
+
+> 이 GitHub 저장소(`choinkue/gold-tax-widget`)에는 `widget.html`·`index.html`·`widget.js`·`config.js`·`embed_snippet.html`·`README.md`만 올라가 있습니다. `test_widget.py`·`test_report.txt`·`shots/`는 로컬 작업 폴더(`work/gold_tax_widget/`)에만 있습니다.
 
 ## 미리보기
 
@@ -56,18 +59,20 @@
 
 ## 티스토리 임베드 방법
 
-1. `embed_snippet.html`을 열고 `src="https://example.github.io/gold-tax-widget/widget.html"` 부분을 실제 배포 주소로 바꿉니다.
+1. `embed_snippet.html`의 `src`는 이미 배포 주소(`https://choinkue.github.io/gold-tax-widget/widget.html`)로 설정돼 있습니다. 파일 내용을 그대로 복사하면 됩니다.
 2. 티스토리 글 편집기 **HTML 모드**에서 위젯을 넣을 위치에 통째로 붙여넣습니다(3줄, 5줄 이하).
 3. 위젯이 렌더링 후 `postMessage({type:'gold-tax-widget:height', height})`로 자기 높이를 보내면, 스니펫이 iframe 높이를 그 값으로 맞춥니다(모바일·데스크톱·토글 변화 모두 재조절, 1,710px 내외).
 
 > 티스토리 로그인·본문 수정은 아직 하지 않았습니다. 기존 발행 글 수정은 발행 후 수정 금지 원칙(§36·§37)에 따라 새 글/예약 글에만 넣거나, 조인규 측 승인 뒤 **다음 1회 로그인 묶음**에서 처리하세요.
 
-## 배포(GitHub Pages) — 아직 푸시하지 않음
+## 배포(GitHub Pages) — 완료
 
-1. `@choinkue`에 공개 저장소(예: `gold-tax-widget`)를 만들고 이 폴더의 `widget.html`, `widget.js`, `config.js`를 루트에 올립니다.
-2. 저장소 Settings → Pages → `main` / `(root)`로 활성화합니다.
-3. 주소는 `https://choinkue.github.io/gold-tax-widget/widget.html` 형태가 됩니다. 그 주소를 `embed_snippet.html`의 `src`에 넣습니다.
-4. `test_widget.py` 재실행은 배포 없이 `python3 test_widget.py`로 언제든 가능합니다.
+- 저장소: https://github.com/choinkue/gold-tax-widget (공개)
+- 배포 주소: https://choinkue.github.io/gold-tax-widget/widget.html (진입점: https://choinkue.github.io/gold-tax-widget/)
+- Pages 설정: `main` 브랜치 / `(root)` · HTTPS 강제 · 2026-12-19 배포 빌드 성공, `widget.html`·`config.js`·`widget.js` 모두 HTTP 200·로컬 파일과 동일 확인
+- `widget.html`·`index.html`·`widget.js`·`config.js`·`embed_snippet.html`·`README.md`만 저장소 루트에 올라가 있습니다.
+- `test_widget.py` 재실행은 배포 없이 `python3 test_widget.py`로 언제든 가능합니다.
+- `config.js`를 고쳐 GitHub에 푸시하면 Pages가 자동으로 다시 빌드해 위젯 주소에 반영됩니다.
 
 ## 설정 (`config.js`) 교체 가이드
 
