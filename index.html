@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KRX 금현물 vs 금 ETF vs 골드뱅킹 세후 수익 비교 계산기</title>
+<meta name="description" content="투자금액·수익률·보유기간만 넣으면 KRX 금현물, 금 ETF, 은행 골드뱅킹의 세금과 수수료를 뺀 세후 실수령액을 바로 비교합니다.">
+<style>
+  :root {
+    --navy: #0f2942;
+    --navy2: #163a5f;
+    --teal: #0f766e;
+    --teal-bg: #ecfdf5;
+    --line: #d7e1ee;
+    --soft: #f4f7fb;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --gold: #b45309;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    line-height: 1.45;
+  }
+  .gtw {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 14px 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    overflow: hidden;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .gtw-head { padding: 2px 2px 0; }
+  .gtw-kicker {
+    margin: 0 0 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: .02em;
+  }
+  .gtw-title {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.3;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -.01em;
+  }
+  .gtw-sub {
+    margin: 5px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* 입력 */
+  .gtw-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .gtw-field {
+    min-width: 0;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 10px 8px;
+  }
+  .gtw-field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.3;
+    margin-bottom: 1px;
+  }
+  .gtw-input-wrap { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+  .gtw-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    outline: none;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .gtw-input-wrap span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .gtw-field:focus-within { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(15, 118, 110, .14); }
+
+  /* 옵션: ETF 계좌 + 실물 인출 토글 */
+  .gtw-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .gtw-seg {
+    flex: 1 1 230px;
+    min-width: 0;
+    margin: 0;
+    padding: 5px 8px 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .gtw-seg legend { padding: 0 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .gtw-seg label { position: relative; flex: 1 1 0; min-width: 0; text-align: center; }
+  .gtw-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .gtw-seg span {
+    display: block;
+    padding: 7px 4px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--navy2);
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .gtw-seg input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .gtw-seg input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 1px; }
+
+  .gtw-switch {
+    flex: 1 1 230px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--soft);
+    cursor: pointer;
+  }
+  .gtw-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .gtw-switch-ui {
+    position: relative;
+    flex: 0 0 auto;
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: background .15s ease;
+  }
+  .gtw-switch-ui::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform .15s ease;
+  }
+  .gtw-switch input:checked + .gtw-switch-ui { background: var(--gold); }
+  .gtw-switch input:checked + .gtw-switch-ui::after { transform: translateX(16px); }
+  .gtw-switch input:focus-visible + .gtw-switch-ui { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .gtw-switch-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+  .gtw-switch-text b { font-size: 12.5px; color: var(--navy); }
+  .gtw-switch-text small { font-size: 10.5px; color: var(--muted); }
+
+  /* 요약 타일 */
+  .gtw-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 8px;
+    margin-top: 11px;
+  }
+  .gtw-stat {
+    min-width: 0;
+    padding: 8px 10px 9px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--soft);
+  }
+  .gtw-stat.is-hero { background: var(--navy); border-color: var(--navy); }
+  .gtw-stat-label { margin: 0; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.3; }
+  .gtw-stat.is-hero .gtw-stat-label { color: rgba(255, 255, 255, .72); }
+  .gtw-stat-value {
+    margin: 2px 0 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .gtw-stat.is-hero .gtw-stat-value { color: #fff; }
+  .gtw-stat-sub { margin: 1px 0 0; font-size: 11px; color: var(--muted); line-height: 1.35; }
+  .gtw-stat.is-hero .gtw-stat-sub { color: rgba(255, 255, 255, .78); }
+
+  /* 결과 카드 */
+  .gtw-results { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 9px; }
+  @media (min-width: 620px) {
+    .gtw-results { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .gtw-card {
+    min-width: 0;
+    padding: 10px 12px 11px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .gtw-card.is-best { border-color: var(--teal); background: var(--teal-bg); box-shadow: inset 0 0 0 1px var(--teal); }
+  .gtw-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .gtw-card h2 { margin: 0; font-size: 13.5px; font-weight: 800; color: var(--navy); line-height: 1.3; }
+  .gtw-rank {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .gtw-rank.best { background: var(--teal); color: #fff; }
+  .gtw-net {
+    margin: 7px 0 0;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -.02em;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+  .gtw-net-label { margin: 0 0 7px; font-size: 11px; color: var(--muted); }
+  .gtw-bar { height: 8px; border-radius: 999px; background: #e3ebf3; overflow: hidden; }
+  .gtw-bar-fill { width: 0; height: 100%; border-radius: 999px; transition: width .25s ease; }
+  #gtw-bar-krx { background: var(--teal); }
+  #gtw-bar-etf { background: var(--navy2); }
+  #gtw-bar-bank { background: var(--gold); }
+  .gtw-barlabel { margin: 4px 0 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .gtw-rows { margin: 0; display: flex; flex-direction: column; gap: 3px; }
+  .gtw-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; min-width: 0; }
+  .gtw-rows dt { flex: 0 0 auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .gtw-rows dd {
+    margin: 0;
+    min-width: 0;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .gtw-rows dd em { margin-left: 3px; font-style: normal; font-size: 11px; font-weight: 600; color: var(--teal); }
+  .gtw-detail {
+    margin: 7px 0 0;
+    padding-top: 6px;
+    border-top: 1px dashed var(--line);
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* 가정·주의 */
+  .gtw-notes {
+    margin: 10px 0 0;
+    padding: 8px 11px 9px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--soft);
+    font-size: 11px;
+    line-height: 1.55;
+    color: #4b5563;
+  }
+  .gtw-notes p { margin: 0; }
+  .gtw-notes p + p { margin-top: 3px; }
+  .gtw-notes b { color: var(--navy); }
+
+  /* 전환 CTA */
+  .gtw-cta {
+    margin-top: 11px;
+    padding: 12px 13px 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0f2942 0%, #163a5f 100%);
+    color: #fff;
+  }
+  .gtw-cta-eyebrow { margin: 0 0 2px; font-size: 10.5px; font-weight: 700; color: #7dd3c7; letter-spacing: .02em; }
+  .gtw-cta-title { margin: 0; font-size: 14.5px; font-weight: 800; line-height: 1.35; }
+  .gtw-cta-desc { margin: 4px 0 9px; font-size: 12px; line-height: 1.45; color: #cbd5e1; }
+  .gtw-cta-btn {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--navy);
+    font-size: 13.5px;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    line-height: 1.35;
+  }
+  .gtw-cta-btn.is-disabled { opacity: .55; cursor: default; }
+  .gtw-cta-note { margin: 6px 0 0; font-size: 10px; line-height: 1.4; color: #94a3b8; }
+  .gtw-sponsored {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .18);
+    font-size: 9.5px;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .gtw-foot { margin: 8px 2px 0; font-size: 10.5px; line-height: 1.5; color: #6b7280; }
+  .gtw-foot b { color: var(--navy); }
+</style>
+</head>
+<body>
+<main class="gtw" id="gtw-root">
+  <header class="gtw-head">
+    <p class="gtw-kicker">투자탐험가 · 세후 수익 비교 계산기</p>
+    <h1 class="gtw-title">KRX 금현물 vs 금 ETF vs 골드뱅킹</h1>
+    <p class="gtw-sub">같은 금값이 올라도 세금과 수수료가 달라 손에 남는 돈이 갈립니다. 내 조건을 넣고 3가지를 바로 비교해 보세요.</p>
+  </header>
+
+  <section class="gtw-inputs" aria-label="투자 조건 입력">
+    <div class="gtw-field">
+      <label for="gtw-amount">투자금액</label>
+      <div class="gtw-input-wrap">
+        <input id="gtw-amount" type="number" inputmode="numeric" min="0" max="1000000" step="100" value="1000" aria-describedby="gtw-amount-unit">
+        <span id="gtw-amount-unit">만원</span>
+      </div>
+    </div>
+    <div class="gtw-field">
+      <label for="gtw-return">보유기간 총 예상 수익률</label>
+      <div class="gtw-input-wrap">
+        <input id="gtw-return" type="number" inputmode="decimal" min="-99" max="10000" step="1" value="20" aria-describedby="gtw-return-unit">
+        <span id="gtw-return-unit">%</span>
+      </div>
+    </div>
+    <div class="gtw-field">
+      <label for="gtw-years">보유기간</label>
+      <div class="gtw-input-wrap">
+        <input id="gtw-years" type="number" inputmode="decimal" min="0" max="50" step="1" value="3" aria-describedby="gtw-years-unit">
+        <span id="gtw-years-unit">년</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="gtw-options" aria-label="비교 조건 선택">
+    <fieldset class="gtw-seg">
+      <legend>금 ETF 계좌</legend>
+      <label><input type="radio" name="gtw-etf-account" value="general" checked><span>일반 계좌</span></label>
+      <label><input type="radio" name="gtw-etf-account" value="isa"><span>ISA</span></label>
+      <label><input type="radio" name="gtw-etf-account" value="pension"><span>연금저축·IRP</span></label>
+    </fieldset>
+    <label class="gtw-switch" for="gtw-withdraw">
+      <input id="gtw-withdraw" type="checkbox">
+      <span class="gtw-switch-ui" aria-hidden="true"></span>
+      <span class="gtw-switch-text">
+        <b>실물 인출 비교 (KRX 금현물)</b>
+        <small>100g 인출 시 부가세 10% + 인출 수수료를 함께 계산</small>
+      </span>
+    </label>
+  </section>
+
+  <section class="gtw-summary" aria-live="polite" aria-label="핵심 비교 요약">
+    <div class="gtw-stat is-hero">
+      <p class="gtw-stat-label">세후 실수령액 1위</p>
+      <p class="gtw-stat-value" id="gtw-best-name">-</p>
+      <p class="gtw-stat-sub" id="gtw-best-net">-</p>
+    </div>
+    <div class="gtw-stat">
+      <p class="gtw-stat-label">세금 차이 (최대 − 최소)</p>
+      <p class="gtw-stat-value" id="gtw-taxdiff-value">-</p>
+      <p class="gtw-stat-sub" id="gtw-taxdiff-sub">-</p>
+    </div>
+    <div class="gtw-stat">
+      <p class="gtw-stat-label">1위와 꼴찌 차이</p>
+      <p class="gtw-stat-value" id="gtw-netdiff-value">-</p>
+      <p class="gtw-stat-sub" id="gtw-netdiff-sub">-</p>
+    </div>
+  </section>
+
+  <section class="gtw-results" aria-live="polite" aria-label="상품별 세후 수익 비교">
+    <article class="gtw-card" id="gtw-card-krx">
+      <div class="gtw-card-head">
+        <h2>KRX 금현물 계좌</h2>
+        <span class="gtw-rank" id="gtw-rank-krx">-</span>
+      </div>
+      <p class="gtw-net" id="gtw-net-krx">-</p>
+      <p class="gtw-net-label">세후 실수령액</p>
+      <div class="gtw-bar" aria-hidden="true"><div class="gtw-bar-fill" id="gtw-bar-krx"></div></div>
+      <p class="gtw-barlabel" id="gtw-barlabel-krx">-</p>
+      <dl class="gtw-rows">
+        <div><dt>세금</dt><dd id="gtw-tax-krx">-</dd></div>
+        <div><dt>수수료·비용</dt><dd id="gtw-fees-krx">-</dd></div>
+      </dl>
+      <p class="gtw-detail" id="gtw-detail-krx">-</p>
+    </article>
+
+    <article class="gtw-card" id="gtw-card-etf">
+      <div class="gtw-card-head">
+        <h2>금 ETF</h2>
+        <span class="gtw-rank" id="gtw-rank-etf">-</span>
+      </div>
+      <p class="gtw-net" id="gtw-net-etf">-</p>
+      <p class="gtw-net-label">세후 실수령액</p>
+      <div class="gtw-bar" aria-hidden="true"><div class="gtw-bar-fill" id="gtw-bar-etf"></div></div>
+      <p class="gtw-barlabel" id="gtw-barlabel-etf">-</p>
+      <dl class="gtw-rows">
+        <div><dt>세금</dt><dd id="gtw-tax-etf">-</dd></div>
+        <div><dt>총보수</dt><dd id="gtw-fees-etf">-</dd></div>
+      </dl>
+      <p class="gtw-detail" id="gtw-detail-etf">-</p>
+    </article>
+
+    <article class="gtw-card" id="gtw-card-bank">
+      <div class="gtw-card-head">
+        <h2>은행 골드뱅킹</h2>
+        <span class="gtw-rank" id="gtw-rank-bank">-</span>
+      </div>
+      <p class="gtw-net" id="gtw-net-bank">-</p>
+      <p class="gtw-net-label">세후 실수령액</p>
+      <div class="gtw-bar" aria-hidden="true"><div class="gtw-bar-fill" id="gtw-bar-bank"></div></div>
+      <p class="gtw-barlabel" id="gtw-barlabel-bank">-</p>
+      <dl class="gtw-rows">
+        <div><dt>세금</dt><dd id="gtw-tax-bank">-</dd></div>
+        <div><dt>스프레드</dt><dd id="gtw-fees-bank">-</dd></div>
+      </dl>
+      <p class="gtw-detail" id="gtw-detail-bank">-</p>
+    </article>
+  </section>
+
+  <section class="gtw-notes" id="gtw-notes" aria-label="계산 가정과 주의사항">
+    <p>계산 가정을 불러오는 중입니다.</p>
+  </section>
+
+  <section class="gtw-cta" id="gtw-cta" aria-label="다음 단계">
+    <p class="gtw-cta-eyebrow" id="gtw-cta-eyebrow">다음 단계</p>
+    <p class="gtw-cta-title" id="gtw-cta-title"><span id="gtw-cta-title-text">내 조건에 맞는 증권사 KRX 금현물 계좌·수수료 비교 보기</span><span class="gtw-sponsored" id="gtw-cta-sponsored" hidden>제휴 링크</span></p>
+    <p class="gtw-cta-desc" id="gtw-cta-desc"></p>
+    <a class="gtw-cta-btn" id="gtw-cta-btn" href="#">증권사 수수료 비교 보기</a>
+    <p class="gtw-cta-note" id="gtw-cta-note" hidden></p>
+  </section>
+
+  <p class="gtw-foot"><b>참고</b> 이 계산기는 공개된 2026년 세법과 증권사 공시 수수료를 단순 비교한 참고용 도구이며, 특정 상품 가입이나 투자를 권하지 않습니다. 세금은 금융소득종합과세·ISA 의무기간·연금 중도해지 등 개인 상황에 따라 달라질 수 있으니, 실제 거래 전에 증권사·은행 공시와 국세청 안내를 확인하세요.</p>
+</main>
+<script src="config.js"></script>
+<script src="widget.js"></script>
+</body>
+</html>
