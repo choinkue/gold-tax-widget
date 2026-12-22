@@ -7,48 +7,66 @@
 <meta name="description" content="투자금과 수익률만 고르면 KRX 금현물·금 ETF·은행 골드뱅킹의 세후 실수령액을 한눈에 비교해 주는 쉬운 계산기. 2026년 세법 기준.">
 <style>
   :root{
-    --navy:#0f2942; --ink:#16233a; --muted:#4b5563; --line:#cfd9e6;
-    --soft:#f2f6fb; --accent:#0b6b57; --accent-bg:#e8f7f1; --gold:#b45309; --gold-bg:#fff7e6;
-    --red:#b42318; --red-bg:#fef2f2;
+    --navy:#0f2942; --blue:#1d4f91; --blue-2:#2f6fb5; --ink:#16233a; --muted:#4b5b70; --line:#d7dfe9;
+    --soft:#f4f7fb; --cream:#fdf8ef; --accent:#0b6b57; --accent-bg:#e8f7f1; --gold:#b45309; --gold-bg:#fff7e6;
+    --red:#b42318; --red-bg:#fef2f2; --warm-gold:#c98a1b;
   }
   *{box-sizing:border-box}
   [hidden]{display:none !important}
   html,body{margin:0;padding:0;background:#fff}
-  body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%}
-  .w{max-width:680px;margin:0 auto;padding:14px 12px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
-  .w-title{margin:0;font-size:24px;line-height:1.28;font-weight:800;color:var(--navy);letter-spacing:-.02em}
-  .w-sub{margin:6px 0 0;font-size:17px;color:var(--muted);line-height:1.45}
-  .w-q{margin:16px 0 7px;font-size:18px;font-weight:800;color:var(--navy);line-height:1.3}
-  .w-q b{display:inline-block;min-width:26px;height:26px;line-height:26px;margin-right:6px;border-radius:999px;background:var(--navy);color:#fff;font-size:15px;text-align:center;vertical-align:2px}
-  .w-field{display:flex;align-items:center;gap:8px;min-height:58px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--soft)}
-  .w-field:focus-within{border-color:var(--accent);background:#fff}
+  body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-size:18px;line-height:1.5;-webkit-text-size-adjust:100%}
+  .w{max-width:680px;margin:0 auto;padding:16px 14px 18px;border:1.5px solid #e2d8c6;border-radius:20px;background:linear-gradient(180deg,#fffdf9 0%,#fff 120px);overflow-wrap:anywhere;word-break:keep-all}
+  .w-title{margin:0;font-size:24px;line-height:1.28;font-weight:900;color:var(--navy);letter-spacing:-.02em}
+  .w-sub{margin:6px 0 0;font-size:17.5px;color:var(--muted);line-height:1.5;font-weight:600}
+  .w-examples{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+  .w-example{min-height:48px;padding:6px 14px;border:1.5px solid #e0cfa8;border-radius:999px;background:#fff8e8;color:#7a4d05;font:inherit;font-size:17px;font-weight:800;cursor:pointer;line-height:1.25}
+  .w-example:hover{border-color:var(--warm-gold)}
+  .w-example.is-on{background:var(--warm-gold);border-color:var(--warm-gold);color:#fff}
+  .w-restored{margin:12px 0 0;padding:10px 14px;border:1px solid #9fd3c0;border-radius:12px;background:#e6f4ee;color:#0a5a49;font-size:16.5px;font-weight:800}
+  .w-q{margin:18px 0 7px;font-size:18px;font-weight:800;color:var(--navy);line-height:1.3}
+  .w-q b{display:inline-block;min-width:26px;height:26px;line-height:26px;margin-right:6px;border-radius:999px;background:var(--blue);color:#fff;font-size:15px;text-align:center;vertical-align:2px}
+  .w-field{display:flex;align-items:center;gap:8px;min-height:58px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:var(--soft)}
+  .w-field:focus-within{border-color:var(--blue);background:#fff}
   .w-field input{flex:1 1 auto;min-width:0;width:100%;height:52px;border:0;background:transparent;outline:none;font-family:inherit;font-size:26px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
   .w-field input::-webkit-outer-spin-button,.w-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .w-field input[type="number"]{-moz-appearance:textfield;appearance:textfield}
   .w-unit{flex:0 0 auto;font-size:18px;font-weight:700;color:var(--muted)}
+  .w-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+  .w-qbtn{min-height:48px;padding:0 2px;border:1.5px solid #b9c8dc;border-radius:12px;background:#fff;color:var(--blue);font:inherit;font-size:17px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .w-qbtn:hover{border-color:var(--blue);background:#eef5ff}
+  .w-qbtn.reset{color:#7a4d05;border-color:#e0cfa8;background:#fff8e8}
+  .w-slider{display:block;width:100%;min-height:44px;margin:6px 0 0;accent-color:var(--blue)}
   .w-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   .w-chip{flex:1 1 0;min-width:84px;min-height:50px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;line-height:1.25}
   .w-chip:hover{border-color:var(--navy)}
-  .w-chip.is-on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .w-chip.is-on{background:var(--blue);border-color:var(--blue);color:#fff}
   .w-seg{display:flex;gap:8px}
   .w-seg .w-chip{min-height:54px}
-  .w-hero{margin-top:16px;padding:16px 16px 15px;border-radius:16px;background:var(--navy);color:#fff}
+  .w-hero{margin-top:16px;padding:16px 16px 15px;border-radius:18px;background:linear-gradient(135deg,#17365d 0%,#1d4f91 100%);color:#fff}
   .w-hero-label{margin:0;font-size:17px;font-weight:700;color:rgba(255,255,255,.85)}
   .w-hero-label em{font-style:normal;color:#7de3c4;font-weight:800}
   .w-hero-value{margin:2px 0 0;font-size:clamp(30px,8vw,40px);line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
   .w-hero-line{margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);font-size:18px;font-weight:700;line-height:1.45;color:#fff}
   .w-rank{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-  .w-rank-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .w-rank-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
   .w-rank-row.is-best{border:2px solid var(--accent);background:var(--accent-bg)}
   .w-rank-name{font-size:18px;font-weight:800;color:var(--navy);line-height:1.3}
   .w-rank-name em{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:var(--accent);color:#fff;font-style:normal;font-size:14px;font-weight:800;vertical-align:2px}
   .w-rank-val{font-size:23px;font-weight:800;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
+  .w-rank-bar{grid-column:1 / -1;height:12px;border-radius:999px;background:#e6ecf4;overflow:hidden}
+  .w-rank-bar i{display:block;height:100%;min-width:3px;border-radius:999px;background:linear-gradient(90deg,#2f6fb5,#1d4f91)}
+  .w-rank-row.is-best .w-rank-bar i{background:linear-gradient(90deg,#0d6b54,#37a888)}
   .w-rank-sub{grid-column:1 / -1;font-size:15px;color:var(--muted);line-height:1.4}
-  .w-msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:17px;font-weight:700;line-height:1.45}
-  .w-msg.ok{background:var(--accent-bg);color:#0a5a49}
-  .w-msg.warn{background:var(--red-bg);color:var(--red)}
-  .w-msg.tip{background:var(--gold-bg);color:#8a4b06}
-  .w-more{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);overflow:hidden}
+  .w-guide{margin:12px 0 0;padding:14px 16px;border-radius:16px;border:1.5px solid #e9cf94;background:linear-gradient(135deg,#fff8e6,#fdf1d6)}
+  .w-guide-title{margin:0 0 4px;font-size:18px;font-weight:900;color:#7a4d05}
+  .w-guide-text{margin:0;font-size:17px;font-weight:700;line-height:1.5;color:#4a3a1a}
+  .w-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+  .w-btn{flex:1 1 150px;min-height:50px;padding:0 16px;border:1.5px solid var(--blue);border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+  .w-btn:hover{background:#17365d}
+  .w-btn.ghost{background:#fff;color:var(--blue);border-color:#b9c8dc}
+  .w-btn.ghost:hover{border-color:var(--blue);background:#eef5ff}
+  .w-copy-msg{margin:8px 0 0;min-height:1.2em;font-size:16px;font-weight:700;color:#0a5a49}
+  .w-more{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}
   .w-more summary{display:flex;align-items:center;min-height:54px;padding:0 14px;font-size:17px;font-weight:800;color:var(--navy);cursor:pointer;list-style:none}
   .w-more summary::-webkit-details-marker{display:none}
   .w-more summary::after{content:"＋";margin-left:auto;font-size:20px;font-weight:800;color:var(--muted)}
@@ -56,15 +74,23 @@
   .w-more-body{padding:2px 14px 14px;background:#fff;border-top:1px solid var(--line)}
   .w-more-body p{margin:9px 0 0;font-size:16px;line-height:1.6;color:#374151}
   .w-more-body b{color:var(--navy)}
-  .w-cta{display:block;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--navy);color:#fff;text-decoration:none}
+  .w-cta{display:block;margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#17365d,#1d4f91);color:#fff;text-decoration:none}
   .w-cta-label{margin:0;font-size:15px;font-weight:700;color:#7de3c4}
   .w-cta-title{margin:2px 0 0;font-size:18px;font-weight:800;line-height:1.35}
   .w-cta-more{margin:4px 0 0;font-size:15px;color:#cbd5e1;line-height:1.4}
+  .w-related{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fffdf8}
+  .w-related-title{margin:0 0 6px;font-size:16px;font-weight:800;color:var(--navy)}
+  .w-related ul{margin:0;padding:0;list-style:none}
+  .w-related a{display:flex;align-items:center;min-height:46px;color:var(--blue);font-size:17px;font-weight:800;text-decoration:none}
+  .w-related a::after{content:"›";margin-left:auto;color:var(--warm-gold);font-size:20px}
+  .w-related a:hover{text-decoration:underline}
   .w-foot{margin:10px 2px 0;font-size:15px;line-height:1.55;color:#6b7280}
   @media (max-width:359px){
     .w-title{font-size:22px}
     .w-field input{font-size:22px}
     .w-rank-val{font-size:20px}
+    .w-qbtn{font-size:15px}
+    .w-example{font-size:15px}
   }
 </style>
 </head>
@@ -74,17 +100,25 @@
     <h1 class="w-title">금 투자, 세금이 제일 적은 건?</h1>
     <p class="w-sub">투자금과 수익률만 고르면 3가지 방법을 세금까지 빼고 비교해 드려요.</p>
   </header>
+  <ul class="w-examples" aria-label="생활 예시로 채우기">
+    <li><button type="button" class="w-example is-on" data-example="gold-1000">금 1,000만 원 투자</button></li>
+    <li><button type="button" class="w-example" data-example="gold-500-1y">금 500만 원 · 1년</button></li>
+    <li><button type="button" class="w-example" data-example="gold-3000-5y">금 3,000만 원 · 5년</button></li>
+  </ul>
+  <p class="w-restored" id="gtw-restored" hidden>지난번 입력값을 불러왔어요. 처음부터 다시 보려면 ‘새로 입력’을 눌러 주세요.</p>
 
   <p class="w-q" id="gtw-q1"><b>1</b>투자금</p>
   <div class="w-field">
     <input id="gtw-amount" type="number" inputmode="numeric" min="0" max="10000000" step="100" value="1000" aria-labelledby="gtw-q1" aria-describedby="gtw-amount-unit">
     <span class="w-unit" id="gtw-amount-unit">만원</span>
   </div>
-  <div class="w-chips" role="group" aria-label="투자금 빠른 선택">
-    <button type="button" class="w-chip" data-target="gtw-amount" data-val="500">500만원</button>
-    <button type="button" class="w-chip is-on" data-target="gtw-amount" data-val="1000">1,000만원</button>
-    <button type="button" class="w-chip" data-target="gtw-amount" data-val="2000">2,000만원</button>
+  <div class="w-quick" role="group" aria-label="투자금 빠르게 더하기">
+    <button type="button" class="w-qbtn" data-add="100">+100만</button>
+    <button type="button" class="w-qbtn" data-add="500">+500만</button>
+    <button type="button" class="w-qbtn" data-add="1000">+1,000만</button>
+    <button type="button" class="w-qbtn reset" data-reset>초기화</button>
   </div>
+  <input class="w-slider" id="gtw-amount-slider" type="range" min="0" max="5000" step="100" value="1000" aria-label="투자금 슬라이더 (만원)">
 
   <p class="w-q" id="gtw-q2"><b>2</b>예상 수익률</p>
   <div class="w-field">
@@ -92,9 +126,9 @@
     <span class="w-unit" id="gtw-return-unit">%</span>
   </div>
   <div class="w-chips" role="group" aria-label="수익률 빠른 선택">
-    <button type="button" class="w-chip" data-target="gtw-return" data-val="10">10%</button>
-    <button type="button" class="w-chip is-on" data-target="gtw-return" data-val="20">20%</button>
-    <button type="button" class="w-chip" data-target="gtw-return" data-val="30">30%</button>
+    <button type="button" class="w-chip" data-return="10">10%</button>
+    <button type="button" class="w-chip is-on" data-return="20">20%</button>
+    <button type="button" class="w-chip" data-return="30">30%</button>
   </div>
 
   <p class="w-q" id="gtw-q3"><b>3</b>보유 기간</p>
@@ -112,7 +146,16 @@
 
   <section class="w-rank" id="gtw-rank" aria-live="polite" aria-label="3가지 방법 순위"></section>
 
-  <p class="w-msg tip" id="gtw-msg">-</p>
+  <div class="w-guide" id="gtw-guide">
+    <p class="w-guide-title">그래서 지금 뭐 하면 되나요?</p>
+    <p class="w-guide-text" id="gtw-msg">-</p>
+  </div>
+
+  <div class="w-actions">
+    <button type="button" class="w-btn" id="gtw-copy">요약 복사 (가족·지인에게 공유)</button>
+    <button type="button" class="w-btn ghost" id="gtw-reset">새로 입력</button>
+  </div>
+  <p class="w-copy-msg" id="gtw-copy-msg" role="status"></p>
 
   <details class="w-more">
     <summary>계산 기준과 주의사항</summary>
@@ -120,7 +163,7 @@
       <p><b>KRX 금현물 계좌</b> 팔 때 양도세·배당세가 0원이에요. 대신 매매수수료(왕복 0.30%)와 보관수수료(1년 0.08%)가 나가요.</p>
       <p><b>금 ETF</b> 일반 계좌면 수익의 15.4%를 세금으로 내요. ISA·연금계좌로 담으면 세금이 줄어요.</p>
       <p><b>은행 골드뱅킹</b> 살 때·팔 때 1% 정도 가격 차이가 나고, 수익의 15.4%를 세금으로 내요.</p>
-      <p><b>주의</b> 실물 금으로 받으면 부가세 10%와 운송수수료가 따로 붙어요. 2026년 세법·2026-12-09 금 시세 기준 참고용이에요.</p>
+      <p><b>주의</b> 실물 금으로 받으면 부가세 10%와 운송수수료가 따로 붙어요. 2026년 세법·2026-12-09 금 시세 기준 참고용이에요. 입력값은 서버로 보내지 않고 이 브라우저에만 기억해 둬요.</p>
     </div>
   </details>
 
@@ -129,6 +172,15 @@
     <p class="w-cta-title" id="gtw-cta-title">KRX 금현물 1g 계좌, 증권사 수수료 비교</p>
     <p class="w-cta-more" id="gtw-cta-desc">미래에셋 0.165% · 하나 0.22% · 키움 0.33%를 비교했어요.</p>
   </a>
+
+  <nav class="w-related" aria-label="다른 재테크 계산기">
+    <p class="w-related-title">다른 재테크 계산기도 써보세요</p>
+    <ul>
+      <li><a href="https://choinkue.github.io/calculator-hub/#tax-saver" target="_blank" rel="noopener">연금저축·IRP 세금 환급 계산기</a></li>
+      <li><a href="https://choinkue.github.io/calculator-hub/#us-stock-tax" target="_blank" rel="noopener">해외주식 양도세·손익통산 계산기</a></li>
+      <li><a href="https://choinkue.github.io/calculator-hub/" target="_blank" rel="noopener">재테크 계산기 허브 전체 보기</a></li>
+    </ul>
+  </nav>
 
   <p class="w-foot">참고용 단순 계산이에요. 실제 수익은 금값 변동·증권사 수수료에 따라 달라질 수 있어요.</p>
 </main>

@@ -228,6 +228,70 @@
     if (el) el.textContent = text;
   }
 
+  /* ---------- 저장·복사 도우미 (이 브라우저에만 저장) ---------- */
+
+  var SAVE_KEY = 'calc-hub:v1:gold-tax';
+  var EXAMPLES = {
+    'gold-1000': { amountManwon: 1000, returnPct: 20, years: 3 },
+    'gold-500-1y': { amountManwon: 500, returnPct: 10, years: 1 },
+    'gold-3000-5y': { amountManwon: 3000, returnPct: 30, years: 5 }
+  };
+
+  function saveState() {
+    try {
+      var a = document.getElementById('gtw-amount');
+      var r = document.getElementById('gtw-return');
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        amountManwon: Number(a && a.value) || 0,
+        returnPct: Number(r && r.value) || 0,
+        years: state.years
+      }));
+    } catch (e) { /* 저장을 못 하는 브라우저에서는 넘어갑니다 */ }
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function clearState() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyText(text) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function buildSummary(res) {
+    var p = res.products;
+    var best = p[res.bestId];
+    return [
+      '금 투자 ' + res.input.amountManwon.toLocaleString('ko-KR') + '만원 · 수익률 ' + res.input.returnPct + '% · ' + res.input.years + '년',
+      '세후 실수령: KRX 금현물 ' + fmtWon(p.krx.net) + ' / 금 ETF ' + fmtWon(p.etf.net) + ' / 골드뱅킹 ' + fmtWon(p.bank.net),
+      '가장 유리: ' + best.shortName + ' (' + fmtWon(best.net) + ') · 참고용 계산기 허브'
+    ].join('\n');
+  }
+
   /* ---------- 화면 렌더링 ---------- */
 
   function paint(res) {
@@ -239,7 +303,7 @@
     if (labelEl) {
       labelEl.innerHTML = '가장 많이 남는 방법 · <em>' + best.shortName + '</em>';
     }
-    setText('gtw-best-net', fmtWon(best.net));
+    setText('gtw-best-net', fmtWon(res.bestNet !== undefined ? res.bestNet : best.net));
 
     var lineEl = document.getElementById('gtw-line');
     if (lineEl) {
@@ -250,7 +314,11 @@
       }
     }
 
-    /* 순위 목록 — 많은 순서대로 */
+    /* 순위 목록 — 많은 순서대로 + 비율 막대 */
+    var maxNet = 0;
+    for (var k = 0; k < res.ranking.length; k++) {
+      maxNet = Math.max(maxNet, res.products[res.ranking[k]].net);
+    }
     var rankEl = document.getElementById('gtw-rank');
     if (rankEl) {
       rankEl.innerHTML = '';
@@ -274,12 +342,19 @@
         val.className = 'w-rank-val';
         val.textContent = fmtWon(p.net);
 
+        var bar = document.createElement('div');
+        bar.className = 'w-rank-bar';
+        var fill = document.createElement('i');
+        fill.style.width = (maxNet > 0 ? Math.max(2, (p.net / maxNet) * 100) : 0).toFixed(1) + '%';
+        bar.appendChild(fill);
+
         var sub = document.createElement('span');
         sub.className = 'w-rank-sub';
         sub.textContent = '세금 ' + fmtWon(p.tax) + ' · 수수료 ' + fmtWon(p.fees);
 
         row.appendChild(name);
         row.appendChild(val);
+        row.appendChild(bar);
         row.appendChild(sub);
         rankEl.appendChild(row);
       }
@@ -289,14 +364,15 @@
     if (msgEl) {
       var txt;
       if (inp.amountWon <= 0) {
-        txt = '오늘 할 일: 투자금을 넣고 3가지 방법을 비교해 보세요.';
+        txt = '투자금을 넣고 3가지 방법을 비교해 보세요. 1,000만원·20%·3년이면 바로 결과가 나와요.';
       } else if (res.netDiff <= 0) {
-        txt = '세 가지 방법의 남는 돈이 똑같아요.';
+        txt = '세 가지 방법의 남는 돈이 똑같아요. 수수료가 적은 계좌를 고르면 돼요.';
       } else {
-        txt = '오늘 할 일: ' + best.shortName + '이 2등 ' + second.shortName + '보다 ' + fmtWon(best.net - second.net) + ' 더 남아요.';
-        if (best.id === 'krx') txt += ' 금현물은 세금이 0원이에요.';
+        txt = best.shortName + '이 2등 ' + second.shortName + '보다 ' + fmtWon(best.net - second.net) + ' 더 남아요.';
+        if (best.id === 'krx') txt += ' 금현물은 세금 0원이라 3년 이상 묵둘 돈이면 유리해요.';
+        else if (best.id === 'etf') txt += ' ISA·연금계좌로 담으면 세금을 더 줄일 수 있어요.';
+        else txt += ' 수수료와 세금이 모두 붙으니 다른 방법과 꼭 비교해 보세요.';
       }
-      msgEl.className = 'w-msg ok';
       msgEl.textContent = txt;
     }
   }
@@ -341,6 +417,7 @@
   /* ---------- DOM 초기화 ---------- */
 
   var state = { cfg: null, lastResult: null, bound: false, years: 3 };
+  var amountSlider = null;
 
   function numVal(id) {
     var el = document.getElementById(id);
@@ -360,16 +437,27 @@
     };
   }
 
+  function syncSlider() {
+    if (!amountSlider) return;
+    var v = numVal('gtw-amount');
+    amountSlider.value = String(Math.max(0, Math.min(5000, v)));
+  }
+
   function syncChips() {
-    var chips = document.querySelectorAll('[data-target]');
-    for (var i = 0; i < chips.length; i++) {
-      var el = document.getElementById(chips[i].getAttribute('data-target'));
-      var on = el && String(Number(el.value)) === chips[i].getAttribute('data-val');
-      chips[i].classList.toggle('is-on', !!on);
-    }
+    var amountEl = document.getElementById('gtw-amount');
+    var returnEl = document.getElementById('gtw-return');
+    var amount = amountEl ? String(Number(amountEl.value)) : '';
+    var ret = returnEl ? String(Number(returnEl.value)) : '';
+    var rchips = document.querySelectorAll('[data-return]');
+    for (var i = 0; i < rchips.length; i++) rchips[i].classList.toggle('is-on', rchips[i].getAttribute('data-return') === ret);
     var ychips = document.querySelectorAll('[data-years]');
-    for (var j = 0; j < ychips.length; j++) {
-      ychips[j].classList.toggle('is-on', String(state.years) === ychips[j].getAttribute('data-years'));
+    for (var j = 0; j < ychips.length; j++) ychips[j].classList.toggle('is-on', String(state.years) === ychips[j].getAttribute('data-years'));
+    var echips = document.querySelectorAll('[data-example]');
+    for (var e = 0; e < echips.length; e++) {
+      var ex = EXAMPLES[echips[e].getAttribute('data-example')];
+      var on = !!ex && String(ex.amountManwon) === amount && String(ex.returnPct) === ret && String(ex.years) === String(state.years);
+      echips[e].classList.toggle('is-on', on);
+      echips[e].setAttribute('aria-pressed', String(on));
     }
   }
 
@@ -377,9 +465,11 @@
     state.cfg = getConfig();
     var res = calcAll(readInputs(), state.cfg.assumptions);
     state.lastResult = res;
+    syncSlider();
     syncChips();
     paint(res);
     renderCta(state.cfg);
+    saveState();
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(postHeight);
     else postHeight();
     return res;
@@ -392,6 +482,37 @@
     var returnEl = document.getElementById('gtw-return');
     if (amountEl) amountEl.value = d.amountManwon;
     if (returnEl) returnEl.value = d.returnPct;
+  }
+
+  function applyState(st) {
+    if (!st) return;
+    var amountEl = document.getElementById('gtw-amount');
+    var returnEl = document.getElementById('gtw-return');
+    if (amountEl && isFinite(Number(st.amountManwon))) amountEl.value = st.amountManwon;
+    if (returnEl && isFinite(Number(st.returnPct))) returnEl.value = st.returnPct;
+    if (isFinite(Number(st.years))) state.years = Number(st.years);
+  }
+
+  function applyExample(id) {
+    var ex = EXAMPLES[id];
+    if (!ex) return;
+    applyState(ex);
+    renderDom();
+  }
+
+  function reset() {
+    applyDefaults();
+    clearState();
+    var rb = document.getElementById('gtw-restored');
+    if (rb) rb.hidden = true;
+    renderDom();
+  }
+
+  function setBtnText(btn, text) {
+    if (!btn) return;
+    if (!btn.getAttribute('data-label')) btn.setAttribute('data-label', btn.textContent);
+    btn.textContent = text;
+    setTimeout(function () { btn.textContent = btn.getAttribute('data-label'); }, 1800);
   }
 
   function bind() {
@@ -407,11 +528,39 @@
       }
     }
 
-    var chips = document.querySelectorAll('[data-target]');
-    for (var c = 0; c < chips.length; c++) {
-      chips[c].addEventListener('click', function () {
-        var el = document.getElementById(this.getAttribute('data-target'));
-        if (el) el.value = this.getAttribute('data-val');
+    amountSlider = document.getElementById('gtw-amount-slider');
+    if (amountSlider) {
+      amountSlider.addEventListener('input', function () {
+        var el = document.getElementById('gtw-amount');
+        if (el) { el.value = amountSlider.value; }
+        renderDom();
+      });
+    }
+
+    var abtns = document.querySelectorAll('[data-add]');
+    for (var a = 0; a < abtns.length; a++) {
+      abtns[a].addEventListener('click', function () {
+        var el = document.getElementById('gtw-amount');
+        if (!el) return;
+        var cur = Number(el.value);
+        if (!isFinite(cur)) cur = 0;
+        el.value = String(Math.min(10000000, cur + Number(this.getAttribute('data-add'))));
+        renderDom();
+      });
+    }
+    var rbtns = document.querySelectorAll('[data-reset]');
+    for (var r = 0; r < rbtns.length; r++) {
+      rbtns[r].addEventListener('click', function () {
+        var el = document.getElementById('gtw-amount');
+        if (el) el.value = '0';
+        renderDom();
+      });
+    }
+    var retChips = document.querySelectorAll('[data-return]');
+    for (var c = 0; c < retChips.length; c++) {
+      retChips[c].addEventListener('click', function () {
+        var el = document.getElementById('gtw-return');
+        if (el) el.value = this.getAttribute('data-return');
         renderDom();
       });
     }
@@ -423,6 +572,30 @@
         renderDom();
       });
     }
+    var echips = document.querySelectorAll('[data-example]');
+    for (var e = 0; e < echips.length; e++) {
+      echips[e].addEventListener('click', function () {
+        applyExample(this.getAttribute('data-example'));
+      });
+    }
+    var copyBtn = document.getElementById('gtw-copy');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        if (!state.lastResult) return;
+        var msg = document.getElementById('gtw-copy-msg');
+        copyText(buildSummary(state.lastResult)).then(function (ok) {
+          if (msg) msg.textContent = ok ? '요약을 복사했어요. 카톡·문자에 붙여 넣어 보세요.' : '복사가 잘 안 됐어요. 한 번 더 눌러 주세요.';
+          setBtnText(copyBtn, ok ? '복사됐어요 ✓' : '다시 눌러 주세요');
+        });
+      });
+    }
+    var resetBtn = document.getElementById('gtw-reset');
+    if (resetBtn) resetBtn.addEventListener('click', reset);
+
+    window.addEventListener('message', function (e) {
+      var d = e.data;
+      if (d && d.type === 'calc-hub:example' && d.widget === 'gold-tax') applyExample(d.example);
+    });
 
     if (typeof window !== 'undefined') {
       window.addEventListener('resize', postHeight);
@@ -441,6 +614,12 @@
     state.cfg = getConfig();
     if (!document.getElementById('gtw-root')) return null;
     applyDefaults();
+    var saved = loadState();
+    if (saved) {
+      applyState(saved);
+      var rb = document.getElementById('gtw-restored');
+      if (rb) { rb.hidden = false; setTimeout(function () { rb.hidden = true; }, 7000); }
+    }
     bind();
     return renderDom();
   }
