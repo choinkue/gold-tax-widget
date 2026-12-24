@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>금 투자 세후 수익 비교 | 투자탐험가</title>
 <meta name="description" content="투자금과 수익률만 고르면 KRX 금현물·금 ETF·은행 골드뱅킹의 세후 실수령액을 한눈에 비교해 주는 쉬운 계산기. 2026년 세법 기준.">
@@ -19,12 +21,12 @@
   .w-title{margin:0;font-size:24px;line-height:1.28;font-weight:900;color:var(--navy);letter-spacing:-.02em}
   .w-sub{margin:6px 0 0;font-size:17.5px;color:var(--muted);line-height:1.5;font-weight:600}
   .w-examples{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
-  .w-example{min-height:48px;padding:6px 14px;border:1.5px solid #e0cfa8;border-radius:999px;background:#fff8e8;color:#7a4d05;font:inherit;font-size:17px;font-weight:800;cursor:pointer;line-height:1.25}
+  .w-example{min-height:48px;padding:6px 14px;border:1.5px solid #e0cfa8;border-radius:4px;background:#fff8e8;color:#7a4d05;font:inherit;font-size:17px;font-weight:800;cursor:pointer;line-height:1.25}
   .w-example:hover{border-color:var(--warm-gold)}
   .w-example.is-on{background:var(--warm-gold);border-color:var(--warm-gold);color:#fff}
   .w-restored{margin:12px 0 0;padding:10px 14px;border:1px solid #9fd3c0;border-radius:12px;background:#e6f4ee;color:#0a5a49;font-size:16.5px;font-weight:800}
   .w-q{margin:18px 0 7px;font-size:18px;font-weight:800;color:var(--navy);line-height:1.3}
-  .w-q b{display:inline-block;min-width:26px;height:26px;line-height:26px;margin-right:6px;border-radius:999px;background:var(--blue);color:#fff;font-size:15px;text-align:center;vertical-align:2px}
+  .w-q b{display:inline-block;min-width:26px;height:26px;line-height:26px;margin-right:6px;border-radius:4px;background:var(--blue);color:#fff;font-size:15px;text-align:center;vertical-align:2px}
   .w-field{display:flex;align-items:center;gap:8px;min-height:58px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:var(--soft)}
   .w-field:focus-within{border-color:var(--blue);background:#fff}
   .w-field input{flex:1 1 auto;min-width:0;width:100%;height:52px;border:0;background:transparent;outline:none;font-family:inherit;font-size:26px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
@@ -51,17 +53,17 @@
   .w-rank-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
   .w-rank-row.is-best{border:2px solid var(--accent);background:var(--accent-bg)}
   .w-rank-name{font-size:18px;font-weight:800;color:var(--navy);line-height:1.3}
-  .w-rank-name em{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:var(--accent);color:#fff;font-style:normal;font-size:14px;font-weight:800;vertical-align:2px}
+  .w-rank-name em{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:4px;background:var(--accent);color:#fff;font-style:normal;font-size:14px;font-weight:800;vertical-align:2px}
   .w-rank-val{font-size:23px;font-weight:800;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
-  .w-rank-bar{grid-column:1 / -1;height:12px;border-radius:999px;background:#e6ecf4;overflow:hidden}
-  .w-rank-bar i{display:block;height:100%;min-width:3px;border-radius:999px;background:linear-gradient(90deg,#2f6fb5,#1d4f91)}
+  .w-rank-bar{grid-column:1 / -1;height:12px;border-radius:4px;background:#e6ecf4;overflow:hidden}
+  .w-rank-bar i{display:block;height:100%;min-width:3px;border-radius:2px;background:linear-gradient(90deg,#2f6fb5,#1d4f91)}
   .w-rank-row.is-best .w-rank-bar i{background:linear-gradient(90deg,#0d6b54,#37a888)}
   .w-rank-sub{grid-column:1 / -1;font-size:15px;color:var(--muted);line-height:1.4}
   .w-guide{margin:12px 0 0;padding:14px 16px;border-radius:16px;border:1.5px solid #e9cf94;background:linear-gradient(135deg,#fff8e6,#fdf1d6)}
   .w-guide-title{margin:0 0 4px;font-size:18px;font-weight:900;color:#7a4d05}
   .w-guide-text{margin:0;font-size:17px;font-weight:700;line-height:1.5;color:#4a3a1a}
   .w-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
-  .w-btn{flex:1 1 150px;min-height:50px;padding:0 16px;border:1.5px solid var(--blue);border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+  .w-btn{flex:1 1 150px;min-height:50px;padding:0 16px;border:1.5px solid var(--blue);border-radius:4px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
   .w-btn:hover{background:#17365d}
   .w-btn.ghost{background:#fff;color:var(--blue);border-color:#b9c8dc}
   .w-btn.ghost:hover{border-color:var(--blue);background:#eef5ff}
