@@ -47,6 +47,18 @@
 
   var POST_MESSAGE_TYPE = 'gold-tax-widget:height';
 
+  /* ---------- postMessage 허용 origin ---------- */
+  var ALLOWED_ORIGINS = ['https://choinkue.github.io'];
+
+  function ownOrigin() {
+    if (typeof window === 'undefined' || !window.location) return '';
+    var o = String(window.location.origin || '');
+    return /^https?:\/\//.test(o) ? o : '';
+  }
+
+  // 로컬·동일 출처 테스트 허용
+  if (ownOrigin() && ALLOWED_ORIGINS.indexOf(ownOrigin()) === -1) ALLOWED_ORIGINS.push(ownOrigin());
+
   /* ---------- 유틸 ---------- */
 
   function isNum(v) {
@@ -407,10 +419,22 @@
     return h;
   }
 
+  // 전송 대상: 허용된 referrer → 허용된 자기 origin → 기본 배포 origin
+  function targetOrigin() {
+    var ref = '';
+    try {
+      if (document.referrer) ref = new URL(document.referrer).origin;
+    } catch (e) { /* ignore */ }
+    if (ALLOWED_ORIGINS.indexOf(ref) !== -1) return ref;
+    var own = ownOrigin();
+    if (ALLOWED_ORIGINS.indexOf(own) !== -1) return own;
+    return 'https://choinkue.github.io';
+  }
+
   function postHeight() {
     if (typeof window === 'undefined' || !window.parent || window.parent === window) return;
     try {
-      window.parent.postMessage({ type: POST_MESSAGE_TYPE, height: contentHeight() }, '*');
+      window.parent.postMessage({ type: POST_MESSAGE_TYPE, height: contentHeight() }, targetOrigin());
     } catch (e) { /* ignore */ }
   }
 
@@ -593,6 +617,7 @@
     if (resetBtn) resetBtn.addEventListener('click', reset);
 
     window.addEventListener('message', function (e) {
+      if (ALLOWED_ORIGINS.indexOf(e.origin) === -1) return;
       var d = e.data;
       if (d && d.type === 'calc-hub:example' && d.widget === 'gold-tax') applyExample(d.example);
     });
