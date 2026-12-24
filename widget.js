@@ -48,7 +48,7 @@
   var POST_MESSAGE_TYPE = 'gold-tax-widget:height';
 
   /* ---------- postMessage 허용 origin ---------- */
-  var ALLOWED_ORIGINS = ['https://choinkue.github.io'];
+  var ALLOWED_ORIGINS = ['https://choinkue.github.io', 'https://invest-join.tistory.com'];
 
   function ownOrigin() {
     if (typeof window === 'undefined' || !window.location) return '';
